@@ -13,3 +13,11 @@ The release script covers native request construction and response decoding. The
 | `KUJO_MODULE_PATH=<AI SDK checkout> bash scripts/release_quality_gate.sh` | 7 tests passed | 8 tests passed |
 | `kujo test-run -v tests/native_tests.kujo` with regression added | New assertion failed | Passed as part of release gate |
 | `git diff --check` | Clean checkout | Passed |
+
+## Transport result follow-up
+
+Reviewed `main` at `95ee6bf15ccb51ecd19925989becb80393352de4` and verified `edc0a1f8ccd4e34a7f01d8717666637b582148ef`. An injected transport that returned a plain dictionary fell through the existing Result match and returned no usable response. A type check at the transport boundary now returns the standard `ok: false` response with a diagnostic. Existing transport, HTTP status and data behavior passed the same test gate.
+
+The follow-up reviewed the public exports, deployment URL, Entra and API-key routing, payload decoding, and credential-safe error diagnostics, fixtures, examples, and package manifest. The package has no third-party dependencies, background work, persistent state, MCP schema, or local prompt assembly. The runtime owns buffering and the network timeout. No performance improvement is claimed.
+
+On Kujo 1.10.0, the 8 baseline tests passed, and the new non-Result regression failed with an invalid index operation. The offline gate passed 9 tests after the change. The source consumer smoke and `git diff --check` also passed. Live provider and published tag verification are outside this follow-up.
