@@ -61,3 +61,12 @@ test "native operations reject out-of-range and noninteger transport HTTP status
         }
     }
 }
+
+test "native chat reports a transport contract failure for a non-Result reply" {
+    client := create_client({"endpoint":"https://example.openai.azure.com","deployment":"test","api_key":"fixture", "transport": func(url, options) {
+        return {"_status":200,"_body":"{}"}
+    }})
+    result := chat(client,{})
+    assert_false(result["ok"])
+    assert_equal(result["message"], "Azure transport must return a Result.")
+}

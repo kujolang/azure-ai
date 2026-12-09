@@ -83,6 +83,7 @@ func chat_request(client, payload) {
     transport := get(client, "transport", null)
     if type(transport) != "function" { transport = http_request }
     result := transport(origin + path, {"method": "POST", "timeout": get(client, "timeout", 60.0), "redirects": "none", "_headers": headers, "_body": to_json(payload)})
+    if type(result) != "result" { return {"ok":false,"message":"Azure transport must return a Result."} }
     match result {
         case Err(error): { return {"ok": false, "message": redact_text(to_string(error), client)} }
         case Ok(response): {
