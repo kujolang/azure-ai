@@ -1,3 +1,5 @@
+RESPONSE_LIMIT := 8388608
+
 func get(value, key, fallback) {
     if type(value) == "dict" && has_key(value, key) { return value[key] }
     return fallback
@@ -72,6 +74,10 @@ func chat_request(client, payload) {
     if type(version) != "string" || !regex_match(version, "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-preview)?$") {
         return {"ok": false, "message": "Azure API version must be a date or preview date."}
     }
+    timeout := get(client, "timeout", 60.0)
+    if (type(timeout) != "int" && type(timeout) != "float") || timeout <= 0 || timeout-timeout != 0 {
+        return {"ok":false,"message":"Azure timeout must be a positive finite number."}
+    }
     headers := {"Content-Type": "application/json"}
     token := get(client, "access_token", "")
     key := get(client, "api_key", "")
@@ -82,7 +88,7 @@ func chat_request(client, payload) {
     path := "/openai/deployments/" + deployment + "/chat/completions?api-version=" + version
     transport := get(client, "transport", null)
     if type(transport) != "function" { transport = http_request }
-    result := transport(origin + path, {"method": "POST", "timeout": get(client, "timeout", 60.0), "redirects": "none", "_headers": headers, "_body": to_json(payload)})
+    result := transport(origin + path, {"method": "POST", "timeout": timeout, "redirects": "none", "max_response_bytes": RESPONSE_LIMIT, "_headers": headers, "_body": to_json(payload)})
     if type(result) != "result" { return {"ok":false,"message":"Azure transport must return a Result."} }
     match result {
         case Err(error): { return {"ok": false, "message": redact_text(to_string(error), client)} }
@@ -90,6 +96,9 @@ func chat_request(client, payload) {
             status := get(response, "_status", 0)
             if type(status) != "int" || status < 100 || status > 599 { return {"ok": false, "message": "Azure returned an invalid HTTP status."} }
             raw := get(response, "_body", "")
+            if type(raw) != "string" || byte_length(raw) > RESPONSE_LIMIT {
+                return {"ok":false,"status_code":status,"message":"Azure returned an invalid or oversized response body."}
+            }
             data := null
             try { data = parse_json(raw) } except error { data = null }
             if status < 200 || status > 299 {
