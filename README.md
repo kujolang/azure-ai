@@ -1,6 +1,6 @@
 # Azure AI Provider for Kujo
 
-[![Version](https://img.shields.io/badge/version-0.1.1-black)](https://github.com/kujolang/azure-ai/releases/tag/v0.1.1)
+[![Version](https://img.shields.io/badge/version-0.2.0-black)](https://github.com/kujolang/azure-ai/releases/tag/v0.2.0)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![built with Kujo](https://img.shields.io/badge/built%20with-Kujo-black)](https://github.com/kujolang/kujo)
 
@@ -9,9 +9,11 @@ deployment, API version, and credential mode remain explicit. This source uses K
 
 ## Install
 
+Verified offline with Kujo 1.11.0 and Kennel 1.2.1.
+
 ```bash
-kujo kennel add github:kujolang/azure-ai@v0.1.1
-kujo kennel install
+kennel add github:kujolang/azure-ai@v0.2.0
+kennel install
 ```
 
 ## 30-second quick start
